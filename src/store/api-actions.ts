@@ -4,15 +4,18 @@ import {Dispatch} from 'redux';
 import {
   addComment,
   loadComments,
+  loadFavorites,
   loadNearbyOffers,
   loadOffer,
   loadOffers,
   requireAuthorization,
   setCommentSending,
   setCommentsLoaded,
+  setFavoritesLoaded,
   setOfferLoaded,
   setOffersLoaded,
   setUserEmail,
+  updateOffer,
 } from './action';
 import {AuthorizationStatus} from '../const';
 import {Offer} from '../types/offer';
@@ -125,5 +128,23 @@ export const postCommentAction =
         throw error;
       } finally {
         dispatch(setCommentSending(false));
+      }
+    };
+
+export const toggleFavoriteAction =
+  ({offerId, status}: {offerId: string; status: number}) =>
+    async (dispatch: Dispatch, _getState: () => unknown, api: AxiosInstance) => {
+      const {data} = await api.post<Offer>(`/favorite/${offerId}/${status}`);
+      dispatch(updateOffer(data));
+    };
+
+export const fetchFavoritesAction =
+  () =>
+    async (dispatch: Dispatch, _getState: () => unknown, api: AxiosInstance) => {
+      try {
+        const {data} = await api.get<Offer[]>('/favorite');
+        dispatch(loadFavorites(data));
+      } finally {
+        dispatch(setFavoritesLoaded(true));
       }
     };
